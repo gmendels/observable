@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Poetry Sound Experience</title>
+
+<style>
+    body {
+        font-family: Georgia, serif;
+        background: radial-gradient(circle, #1a1a1a, #000);
+        color: #eee;
+        text-align: center;
+        padding: 40px;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    p {
+        opacity: 0.7;
+        margin-bottom: 30px;
+    }
+
+    .poem {
+        font-size: 1.8rem;
+        line-height: 2.8rem;
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .word {
+        cursor: pointer;
+        padding: 3px;
+        transition: all 0.3s ease;
+    }
+
+    /* Emotion hover effects */
+    .happy:hover { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+    .sad:hover { color: #4da6ff; text-shadow: 0 0 10px #4da6ff; }
+    .intense:hover { color: #ff4d4d; text-shadow: 0 0 10px #ff4d4d; }
+    .calm:hover { color: #66ffcc; text-shadow: 0 0 10px #66ffcc; }
+
+    button, input {
+        margin-top: 20px;
+        padding: 10px 15px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button {
+        background: #333;
+        color: white;
+    }
+
+    button:hover {
+        background: #555;
+    }
+
+    input[type=range] {
+        width: 200px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>AI Poetry Sound Experience</h1>
+<p>Hover over words to feel emotion. Press play to hear the poem performed.</p>
+
+<div class="poem" id="poem">
+    <span class="word calm">soft</span>
+    <span class="word calm">winds</span>
+    <span class="word happy">dance</span>
+    <span class="word happy">through</span>
+    <span class="word sad">empty</span>
+    <span class="word sad">streets</span><br>
+
+    <span class="word intense">heartbeat</span>
+    <span class="word intense">racing</span>
+    <span class="word happy">toward</span>
+    <span class="word calm">something</span>
+    <span class="word sad">unseen</span>
+</div>
+
+<br>
+
+<button onclick="playPoem()">▶ Play Poem</button>
+
+<br>
+
+<label>Speech Speed (Rhythm): </label><br>
+<input type="range" min="0.5" max="2" step="0.1" value="1" id="speed">
+
+<br><br>
+
+<audio id="bgMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="toggleMusic()">🎵 Toggle Background Music</button>
+
+<script>
+function playPoem() {
+    let words = document.querySelectorAll("#poem .word");
+    let speed = document.getElementById("speed").value;
+
+    speechSynthesis.cancel();
+
+    let i = 0;
+
+    function speakWord() {
+        if (i >= words.length) return;
+
+        let word = words[i].innerText;
+        let speech = new SpeechSynthesisUtterance(word);
+
+        speech.rate = speed;
+        speech.pitch = 1;
+
+        // Highlight current word
+        words[i].style.textDecoration = "underline";
+
+        speech.onend = function() {
+            words[i].style.textDecoration = "none";
+            i++;
+            setTimeout(speakWord, 200 / speed); // rhythm control
+        };
+
+        speechSynthesis.speak(speech);
+    }
+
+    speakWord();
+}
+
+function toggleMusic() {
+    let music = document.getElementById("bgMusic");
+    if (music.paused) {
+        music.play();
+    } else {
+        music.pause();
+    }
+}
+</script>
+
+</body>
+</html>
+
